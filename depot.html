@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depot Admin — EWasteOS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .graph-wrap {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .graph-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🏭</div>
+      <div>
+        <div class="sidebar-brand-text">E<span>Waste</span>OS</div>
+        <div class="sidebar-brand-sub">Depot Admin</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">D</div>
+      <div class="user-info">
+        <div class="user-name" id="user-fullname">Depot Admin</div>
+        <div class="user-role" id="user-role-label">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Overview</div>
+      <button class="nav-item" data-section="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+
+      <div class="nav-group-label">Graph & Routes</div>
+      <button class="nav-item" data-section="graph">
+        <span class="nav-icon">🔗</span> Graph Setup
+      </button>
+      <button class="nav-item" data-section="route">
+        <span class="nav-icon">🗺️</span> Route Optimizer
+      </button>
+
+      <div class="nav-group-label">Waste Operations</div>
+      <button class="nav-item" data-section="waste">
+        <span class="nav-icon">♻️</span> Manage Waste
+      </button>
+
+      <div class="nav-group-label">Analytics</div>
+      <button class="nav-item" data-section="report">
+        <span class="nav-icon">📈</span> Reports
+      </button>
+      <button class="nav-item" data-section="users">
+        <span class="nav-icon">👥</span> Center Users
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" onclick="logout()" style="color:var(--danger)">
+        <span class="nav-icon">🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="dash-main">
+
+    <header class="dash-topbar">
+      <div class="topbar-title">
+        Admin <span>/ </span><span id="topbar-section-name">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <span class="tag" style="border-color:rgba(167,139,250,0.3);color:#a78bfa">Depot Admin</span>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="dash-content">
+
+      <!-- ============================================================
+           DASHBOARD
+      ============================================================ -->
+      <section id="section-dashboard" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Depot Dashboard</div>
+            <div class="section-desc">System-wide overview of e-waste collection and disposal</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showSection('waste')">Manage Waste →</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-label">Total Entries</div>
+            <div class="stat-value" id="dash-total">0</div>
+            <div class="stat-sub">all centers</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-icon">✅</div>
+            <div class="stat-label">Ready for Pickup</div>
+            <div class="stat-value" id="dash-ready">0</div>
+            <div class="stat-sub">awaiting collection</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏭</div>
+            <div class="stat-label">At Depot</div>
+            <div class="stat-value" id="dash-received">0</div>
+            <div class="stat-sub">received entries</div>
+          </div>
+          <div class="stat-card" style="--primary:#a78bfa">
+            <div class="stat-icon">🗑️</div>
+            <div class="stat-label">Disposed</div>
+            <div class="stat-value" id="dash-disposed" style="color:#a78bfa">0</div>
+            <div class="stat-sub">completed</div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;align-items:center">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.1em">Disposal Progress</span>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--primary)" id="disposal-pct">0% disposed</span>
+            </div>
+            <div style="height:8px;background:var(--card2);border-radius:4px;overflow:hidden">
+              <div id="disposal-progress" style="height:100%;width:0%;background:linear-gradient(90deg,var(--primary),#a78bfa);border-radius:4px;transition:width .6s"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <div class="card-header-icon">📋</div>
+              <div class="card-title">All Waste Entries</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="renderDashboard()">↻ Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Center</th><th>Waste Type</th><th>Weight</th><th>Status</th><th>Disposal Method</th></tr>
+              </thead>
+              <tbody id="dash-entries-tbody">
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3)">No entries yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           GRAPH SETUP
+      ============================================================ -->
+      <section id="section-graph" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Graph Configuration</div>
+            <div class="section-desc">Define collection center nodes and road connections (weighted edges)</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="loadSampleGraph()">Load Sample</button>
+            <button class="btn btn-danger btn-sm" onclick="clearGraph()">Clear Graph</button>
+          </div>
+        </div>
+
+        <div id="connectivity-status" class="alert" style="margin-bottom:16px;display:none"></div>
+
+        <div class="graph-wrap">
+
+          <!-- SVG Graph View -->
+          <div>
+            <div class="graph-container" style="margin-bottom:16px">
+              <div class="graph-controls">
+                <span id="depot-badge" class="badge badge-pending">No depot set</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">Nodes: <span id="node-count-display">0</span> · Edges: <span id="edge-count-display">0</span></span>
+              </div>
+              <svg id="graph-svg" style="min-height:340px">
+                <text x="50%" y="50%" text-anchor="middle" fill="#4a7060" font-family="IBM Plex Mono" font-size="13" dominant-baseline="middle">No graph configured yet</text>
+              </svg>
+            </div>
+
+            <!-- Edge List -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-header-icon">🔗</div>
+                  <div class="card-title">Road Connections (Edges)</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="edge-list" id="edge-list">
+                  <span style="color:var(--text3);font-size:12px">No edges yet</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Panel -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <!-- Add Node -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-header-icon">📍</div>
+                  <div class="card-title">Add Node</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="form-add-node" style="display:flex;flex-direction:column;gap:12px">
+                  <div class="field">
+                    <label>Node Name</label>
+                    <input type="text" id="node-name" placeholder="e.g., CenterA or Depot">
+                  </div>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text2)">
+                    <input type="checkbox" id="node-is-depot" style="width:auto">
+                    Mark as Depot node
+                  </label>
+                  <button type="submit" class="btn btn-primary btn-full btn-sm">+ Add Node</button>
+                </form>
+                <div class="divider" style="margin:12px 0"></div>
+                <div class="edge-list" id="node-list">
+                  <span style="color:var(--text3);font-size:12px">No nodes yet</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Edge -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-header-icon">↔️</div>
+                  <div class="card-title">Add Edge</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="form-add-edge" style="display:flex;flex-direction:column;gap:12px">
+                  <div class="field">
+                    <label>From Node</label>
+                    <select id="edge-u"><option value="">Select node…</option></select>
+                  </div>
+                  <div class="field">
+                    <label>To Node</label>
+                    <select id="edge-v"><option value="">Select node…</option></select>
+                  </div>
+                  <div class="field">
+                    <label>Distance (km)</label>
+                    <input type="number" id="edge-w" placeholder="e.g., 5" min="1">
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-full btn-sm">+ Add Edge</button>
+                </form>
+              </div>
+            </div>
+
+          </div><!-- /controls -->
+        </div><!-- /graph-wrap -->
+      </section>
+
+      <!-- ============================================================
+           ROUTE OPTIMIZATION
+      ============================================================ -->
+      <section id="section-route" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Route Optimization</div>
+            <div class="section-desc">Nearest Neighbor Greedy Algorithm — O(V²) time complexity</div>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom:20px">
+          🧠 <strong>Algorithm:</strong> Nearest Neighbor Greedy — starts from selected center, repeatedly visits the nearest unvisited node, ends at depot.
+          BFS checks full connectivity before optimization.
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <div class="card-header-left">
+              <div class="card-header-icon">🚀</div>
+              <div class="card-title">Run Optimization</div>
+            </div>
+          </div>
+          <div class="card-body" style="display:flex;gap:12px;align-items:flex-end">
+            <div class="field" style="flex:1">
+              <label>Starting Collection Center</label>
+              <select id="route-start-select">
+                <option value="">Configure graph first…</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="runRouteOptimization()">
+              ▶ Optimize Route
+            </button>
+          </div>
+        </div>
+
+        <!-- Graph viz for route -->
+        <div class="graph-container" style="margin-bottom:20px">
+          <svg id="route-graph-svg" style="min-height:300px">
+            <text x="50%" y="50%" text-anchor="middle" fill="#4a7060" font-family="IBM Plex Mono" font-size="13" dominant-baseline="middle">Configure graph first, then run optimization</text>
+          </svg>
+        </div>
+
+        <div id="route-output"></div>
+      </section>
+
+      <!-- ============================================================
+           WASTE MANAGEMENT
+      ============================================================ -->
+      <section id="section-waste" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Waste Management</div>
+            <div class="section-desc">Receive and dispose all incoming e-waste from collection centers</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="receiveAllReady()">Receive All Ready</button>
+            <button class="btn btn-ghost btn-sm" onclick="renderWasteSection()">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm waste-filter-btn active" data-filter="all">All Entries</button>
+              <button class="btn btn-ghost btn-sm waste-filter-btn" data-filter="pending">Pending</button>
+              <button class="btn btn-ghost btn-sm waste-filter-btn" data-filter="ready">Ready</button>
+              <button class="btn btn-ghost btn-sm waste-filter-btn" data-filter="received">Received</button>
+              <button class="btn btn-ghost btn-sm waste-filter-btn" data-filter="disposed">Disposed</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Center</th><th>Waste Type</th><th>Weight</th><th>Qty</th><th>Status</th><th>Disposal Method</th><th>Action</th></tr>
+              </thead>
+              <tbody id="waste-tbody">
+                <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3)">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lifecycle info -->
+        <div class="card" style="margin-top:20px">
+          <div class="card-header">
+            <div class="card-title">Waste Entry Lifecycle</div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge badge-pending">Pending</span>
+              <span style="color:var(--text3)">→</span>
+              <span style="font-size:11px;color:var(--text2)">Center marks ready</span>
+              <span style="color:var(--text3)">→</span>
+              <span class="badge badge-ready">Ready</span>
+              <span style="color:var(--text3)">→</span>
+              <span style="font-size:11px;color:var(--text2)">Depot receives</span>
+              <span style="color:var(--text3)">→</span>
+              <span class="badge badge-received">Received</span>
+              <span style="color:var(--text3)">→</span>
+              <span style="font-size:11px;color:var(--text2)">Depot disposes</span>
+              <span style="color:var(--text3)">→</span>
+              <span class="badge" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);color:#a78bfa">Disposed</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           REPORTS
+      ============================================================ -->
+      <section id="section-report" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Reports & Analytics</div>
+            <div class="section-desc">System-wide summary of collection and disposal</div>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:24px">
+          <div class="stat-card">
+            <div class="stat-label">Total Entries</div>
+            <div class="stat-value" id="rep-total">0</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-label">Total Weight</div>
+            <div class="stat-value" id="rep-weight">0 kg</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-label">Total Items</div>
+            <div class="stat-value" id="rep-qty">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Disposed</div>
+            <div class="stat-value" id="rep-disposed">0</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px">
+          <!-- Status Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Status Breakdown</div>
+            </div>
+            <div class="card-body" id="status-breakdown">
+              <p style="color:var(--text3);font-size:12px">No data yet</p>
+            </div>
+          </div>
+
+          <!-- Graph Summary -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Graph Summary</div>
+            </div>
+            <div class="card-body" id="graph-summary">
+              <p style="color:var(--text3);font-size:12px">No graph configured</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Per Center -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Per Center Breakdown</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Center</th><th>Entries</th><th>Weight (kg)</th></tr></thead>
+                <tbody id="center-breakdown">
+                  <tr><td colspan="3" style="text-align:center;color:var(--text3);padding:20px">No data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- By Disposal Method -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Disposal Method Breakdown</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Method</th><th>Count</th></tr></thead>
+                <tbody id="method-breakdown">
+                  <tr><td colspan="2" style="text-align:center;color:var(--text3);padding:20px">No data</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           USERS
+      ============================================================ -->
+      <section id="section-users" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Registered Collection Centers</div>
+            <div class="section-desc">All center user accounts in the system</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="renderUsers()">↻ Refresh</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Username</th><th>Center Name</th><th>Email</th><th>Total Entries</th></tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text3)">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /dash-main -->
+</div><!-- /dash-layout -->
+
+<div class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ewaste-core.js"></script>
+<script src="js/depot.js"></script>
+</body>
+</html>

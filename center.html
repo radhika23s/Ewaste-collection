@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collection Center — EWasteOS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">♻️</div>
+      <div>
+        <div class="sidebar-brand-text">E<span>Waste</span>OS</div>
+        <div class="sidebar-brand-sub">Center Portal</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">C</div>
+      <div class="user-info">
+        <div class="user-name" id="user-fullname">Loading…</div>
+        <div class="user-role" id="user-role-label">Collection Center</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Overview</div>
+      <button class="nav-item" data-section="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+
+      <div class="nav-group-label">Waste</div>
+      <button class="nav-item" data-section="register">
+        <span class="nav-icon">➕</span> Register Waste
+      </button>
+      <button class="nav-item" data-section="entries">
+        <span class="nav-icon">📋</span> My Entries
+      </button>
+
+      <div class="nav-group-label">Routes & Info</div>
+      <button class="nav-item" data-section="route">
+        <span class="nav-icon">🗺️</span> My Route
+      </button>
+      <button class="nav-item" data-section="classify">
+        <span class="nav-icon">🌳</span> Classification Tree
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" onclick="logout()" style="color:var(--danger)">
+        <span class="nav-icon">🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="dash-main">
+
+    <!-- TOPBAR -->
+    <header class="dash-topbar">
+      <div class="topbar-title">
+        <span id="center-name-display">Center</span>
+        <span style="color:var(--text3);font-weight:400"> / </span>
+        <span id="topbar-section-name">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <span class="tag">Collection Center</span>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="dash-content">
+
+      <!-- ============================================================
+           SECTION: DASHBOARD
+      ============================================================ -->
+      <section id="section-dashboard" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Dashboard</div>
+            <div class="section-desc">Overview of your collection center activity</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-label">Total Entries</div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-sub">registered items</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-label">Total Weight</div>
+            <div class="stat-value" id="stat-weight">0 kg</div>
+            <div class="stat-sub">collected e-waste</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-label">Pending Items</div>
+            <div class="stat-value" id="stat-pending">0</div>
+            <div class="stat-sub">awaiting pickup</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-label">Ready / Received</div>
+            <div class="stat-value" id="stat-ready" style="font-size:1.2rem">0</div>
+            <div class="stat-sub">pickup status</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <div class="card-header-icon">🕒</div>
+              <div class="card-title">Recent Entries</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="showSection('entries')">View All</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Waste Type</th><th>Weight</th><th>Status</th><th>Disposal Method</th></tr>
+              </thead>
+              <tbody id="recent-entries-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">No entries yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: REGISTER WASTE
+      ============================================================ -->
+      <section id="section-register" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Register Waste</div>
+            <div class="section-desc">Log a new e-waste item from your collection center</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-left">
+                <div class="card-header-icon">➕</div>
+                <div class="card-title">New Waste Entry</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="register-waste-form" style="display:flex;flex-direction:column;gap:16px">
+
+                <div class="field">
+                  <label>Waste Type</label>
+                  <select id="waste-type-select" required>
+                    <option value="">Loading categories…</option>
+                  </select>
+                </div>
+
+                <!-- Live Classification Preview -->
+                <div id="classify-preview" style="display:none;align-items:center;gap:12px;padding:12px 14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius)">
+                  <!-- filled by JS -->
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="waste-weight" placeholder="e.g., 2.5" step="0.1" min="0.01" required>
+                  </div>
+                  <div class="field">
+                    <label>Quantity (units)</label>
+                    <input type="number" id="waste-qty" placeholder="e.g., 3" min="1" required>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Notes (optional)</label>
+                  <input type="text" id="waste-notes" placeholder="Condition, source details, etc.">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                  ♻️ Register Entry
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-header-icon">ℹ️</div>
+                  <div class="card-title">How It Works</div>
+                </div>
+              </div>
+              <div class="card-body" style="font-size:13px;color:var(--text2);display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="color:var(--primary);font-weight:700;font-family:var(--font-mono)">1.</span>
+                  <span>Select the waste type — it gets <strong style="color:var(--text)">auto-classified</strong> using the E-Waste tree</span>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="color:var(--primary);font-weight:700;font-family:var(--font-mono)">2.</span>
+                  <span>Enter weight and quantity of the collected items</span>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="color:var(--primary);font-weight:700;font-family:var(--font-mono)">3.</span>
+                  <span>Go to <strong style="color:var(--text)">My Entries</strong> and mark items as <strong style="color:var(--info)">Ready for Pickup</strong></span>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <span style="color:var(--primary);font-weight:700;font-family:var(--font-mono)">4.</span>
+                  <span>The depot admin will receive and dispose items at the facility</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-header-icon">📝</div>
+                  <div class="card-title">Supported Items</div>
+                </div>
+              </div>
+              <div class="card-body" style="font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:6px">
+                <div>📱 <strong style="color:var(--text)">Small Electronics:</strong> Mobile, Tablet, Charger, Earphones, Smartwatch</div>
+                <div>🖥️ <strong style="color:var(--text)">Large Electronics:</strong> TV, Refrigerator, WashingMachine</div>
+                <div>⚠️ <strong style="color:var(--text)">Hazardous:</strong> Battery, Circuit, FluorescentLamp</div>
+                <div>💻 <strong style="color:var(--text)">IT Equipment:</strong> Laptop, Desktop, Printer, Keyboard, Mouse</div>
+                <div>🏠 <strong style="color:var(--text)">Household:</strong> Microwave, Fan, AirConditioner, Heater</div>
+                <div>🏥 <strong style="color:var(--text)">Medical:</strong> Thermometer, BPMonitor, Glucometer</div>
+                <div>💡 <strong style="color:var(--text)">Lighting:</strong> LED, TubeLight, Bulb</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: MY ENTRIES
+      ============================================================ -->
+      <section id="section-entries" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">My Waste Entries</div>
+            <div class="section-desc">All waste registered from your collection center</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showSection('register')">+ Register New</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm filter-btn active" data-filter="all">All</button>
+              <button class="btn btn-ghost btn-sm filter-btn" data-filter="pending">Pending</button>
+              <button class="btn btn-ghost btn-sm filter-btn" data-filter="ready">Ready</button>
+              <button class="btn btn-ghost btn-sm filter-btn" data-filter="received">Received</button>
+              <button class="btn btn-ghost btn-sm filter-btn" data-filter="disposed">Disposed</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="renderEntries()">↻ Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Waste Type</th><th>Weight</th><th>Qty</th>
+                  <th>Status</th><th>Disposal Method</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="entries-tbody">
+                <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3)">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: MY ROUTE
+      ============================================================ -->
+      <section id="section-route" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">My Optimized Route</div>
+            <div class="section-desc">Nearest Neighbor Greedy route from your center to the depot</div>
+          </div>
+        </div>
+
+        <div id="bfs-result" style="margin-bottom:12px"></div>
+        <div id="route-result">
+          <div class="alert alert-info">Loading route information…</div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           SECTION: CLASSIFICATION TREE
+      ============================================================ -->
+      <section id="section-classify" class="page-section">
+        <div class="section-header">
+          <div class="section-title-block">
+            <div class="section-title">Waste Classification Tree</div>
+            <div class="section-desc">E-Waste hierarchy with disposal methods — Tree data structure (DFS traversal)</div>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom:20px">
+          🌳 <strong>Tree Structure:</strong> Root → Category nodes → Leaf items. DFS traversal classifies each waste item and assigns the correct disposal method.
+        </div>
+
+        <div id="tree-display">
+          Loading tree…
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /dash-main -->
+
+</div><!-- /dash-layout -->
+
+<div class="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ewaste-core.js"></script>
+<script src="js/center.js"></script>
+</body>
+</html>
